@@ -7,16 +7,19 @@ import (
 )
 
 type Router struct {
-	accountCtrl *controller.AccountController
+	accountCtrl     *controller.AccountController
+	transactionCtrl *controller.TransactionController
 }
 
-func ProvideRouter(accoutnController *controller.AccountController) *Router {
+func ProvideRouter(accoutnController *controller.AccountController, transactionController *controller.TransactionController) *Router {
 	return &Router{
-		accountCtrl: accoutnController,
+		accountCtrl:     accoutnController,
+		transactionCtrl: transactionController,
 	}
 }
 
 func (r *Router) RegisterRoutes(router *gin.Engine) {
 	router.GET("/account/:account_id", r.accountCtrl.GetAccount)
 	router.POST("/accounts", r.accountCtrl.CreateAccount)
+	router.POST("/transactions", r.transactionCtrl.CreateTransaction)
 }

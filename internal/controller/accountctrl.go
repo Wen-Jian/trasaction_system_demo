@@ -12,6 +12,11 @@ type AccountController struct {
 	accountService *accountservice.AccountService
 }
 
+type CreateAccountRequest struct {
+	AccountId      string  `json:"account_id" binding:"required"`
+	InitialBalance float64 `json:"initial_balance" binding:"required"`
+}
+
 type AccountInfoResponse struct {
 	AccountID string
 	Balance   float64
@@ -41,21 +46,21 @@ func (c *AccountController) GetAccount(ctx *gin.Context) {
 }
 
 func (c *AccountController) CreateAccount(ctx *gin.Context) {
-	accountID := ctx.Param("account_id")
-	balanceStr := ctx.Param("balance")
-
-	balance, err := decimal.NewFromString(balanceStr)
-	if err != nil {
+	var req CreateAccountRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
-			"message": "invalid balance",
+			"message": "invalid request",
 		})
+
 		return
 	}
+	balance := decimal.NewFromFloat(req.InitialBalance)
 
-	if err := c.accountService.CreateAccount(ctx, accountID, &balance); err != nil {
+	if err := c.accountService.CreateAccount(ctx, req.AccountId, &balance); err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": err.Error(),
 		})
+
 		return
 	}
 

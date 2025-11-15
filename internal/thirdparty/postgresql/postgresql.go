@@ -1,6 +1,7 @@
 package postgresql
 
 import (
+	"context"
 	"database/sql"
 
 	_ "github.com/lib/pq" //nolint
@@ -8,6 +9,12 @@ import (
 
 type PostgresDB struct {
 	db *sql.DB
+}
+
+type DBOperation interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }
 
 func ProvidePostgresDB() (*PostgresDB, error) {

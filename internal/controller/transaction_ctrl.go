@@ -12,6 +12,12 @@ type TransactionController struct {
 	transactionSrv *transactionservice.TransactionService
 }
 
+type CreateTransactionRequest struct {
+	FromAccountID string  `json:"source_account_id" binding:"required"`
+	ToAccountID   string  `json:"destination_account_id" binding:"required"`
+	Amount        float64 `json:"amount" `
+}
+
 func ProvideTransactionController(transactionserv *transactionservice.TransactionService) *TransactionController {
 	return &TransactionController{
 		transactionSrv: transactionserv,
@@ -19,17 +25,18 @@ func ProvideTransactionController(transactionserv *transactionservice.Transactio
 }
 
 func (t *TransactionController) CreateTransaction(ctx *gin.Context) {
-	toAccountID := ctx.Param("to_account_id")
-	fromAccountID := ctx.Param("from_account_id")
-	amount := ctx.Param("amount")
-
-	amountDecimal, err := decimal.NewFromString(amount)
-	if err != nil {
+	var req CreateTransactionRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
-			"message": "invalid amount",
+			"message": "invalid request",
 		})
 		return
 	}
+	fromAccountID := req.FromAccountID
+	toAccountID := req.ToAccountID
+	amount := req.Amount
+
+	amountDecimal := decimal.NewFromFloat(amount)
 
 	if err := t.transactionSrv.CreateTransaction(ctx, &transactionservice.TransactionParam{
 		FromAccountID: fromAccountID,

@@ -1,0 +1,21 @@
+### Create user###
+POST http://localhost:8080/accounts
+
+{
+    "account_id": "test_456",
+    // "account_id": "test_123",
+    "initial_balance": 100.35
+}
+
+###
+GET http://localhost:8080/account/test_456
+
+
+###
+POST http://localhost:8080/transactions
+
+{
+    "source_account_id": "test_456",
+    "destination_account_id": "test_123",
+    "amount": 1
+}

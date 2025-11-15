@@ -18,6 +18,21 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d internal_transfer_system"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db-migration:
+    image: migrate/migrate
+    volumes:
+      - ./migration:/migration
+    command: ["-path", "/migration", "-database", "postgres://user:password@postgres:5432/internal_transfer_system?sslmode=disable", "up"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
 
 volumes:
   redis_data:
