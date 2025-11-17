@@ -19,6 +19,7 @@ type TransactionService struct {
 	transactionRepo     *transactionrepository.TransactionRepository
 	postgresqlDB        *postgresql.PostgresDB
 	userTransactionLock map[string]*sync.Mutex
+	mapLock             sync.Mutex
 }
 
 type TransactionParam struct {
@@ -39,10 +40,14 @@ func ProvideTransactionService(
 		transactionRepo:     transactionRepo,
 		postgresqlDB:        db,
 		userTransactionLock: make(map[string]*sync.Mutex),
+		mapLock:             sync.Mutex{},
 	}
 }
 
 func (t *TransactionService) GetTransactionLock(accountID string) *sync.Mutex {
+	t.mapLock.Lock()
+	defer t.mapLock.Unlock()
+
 	if _, ok := t.userTransactionLock[accountID]; !ok {
 		t.userTransactionLock[accountID] = &sync.Mutex{}
 	}
